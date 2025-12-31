@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Quiet Space</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --text-color: #d1d1d1;
+            --fade-speed: 3s;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Cormorant Garamond', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        #experience-container {
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.8;
+            letter-spacing: 0.02em;
+        }
+
+        .main-sentence {
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 4s ease;
+        }
+
+        #dynamic-phrase {
+            display: block;
+            font-style: italic;
+            min-height: 1.5em;
+            margin-top: 0.5rem;
+            opacity: 0;
+            transition: opacity var(--fade-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Subtle Mute Toggle */
+        #audio-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            opacity: 0.4;
+            transition: opacity 0.3s;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        #audio-control:hover {
+            opacity: 1;
+        }
+
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: transparent;
+        }
+
+        .visible { opacity: 1 !important; }
+    </style>
+</head>
+<body>
+
+    <div id="start-overlay"></div>
+
+    <div id="experience-container">
+        <div class="main-sentence" id="intro">
+            I don’t know if anyone ever told you this,<br>
+            but the way you <span id="dynamic-phrase"></span><br>
+            is something I’ve always admired.
+        </div>
+    </div>
+
+    <div id="audio-control">Sound Off</div>
+
+    <audio id="ambient-mood" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/07/Rain-on-the-Window-Piano-Version.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const phrases = [
+            "make people feel comfortable without even trying",
+            "have a way of making moments feel lighter",
+            "choose calm when things could easily turn chaotic",
+            "know exactly when to joke and when to just listen",
+            "care deeply, but never loudly"
+        ];
+
+        const intro = document.getElementById('intro');
+        const phraseElement = document.getElementById('dynamic-phrase');
+        const audio = document.getElementById('ambient-mood');
+        const audioControl = document.getElementById('audio-control');
+        const overlay = document.getElementById('start-overlay');
+        
+        let phraseIndex = 0;
+
+        function cyclePhrases() {
+            if (phraseIndex < phrases.length) {
+                // Fade out
+                phraseElement.classList.remove('visible');
+                
+                setTimeout(() => {
+                    phraseElement.textContent = phrases[phraseIndex];
+                    // Fade in
+                    phraseElement.classList.add('visible');
+                    phraseIndex++;
+                    
+                    // Stay for 5 seconds then cycle
+                    setTimeout(cyclePhrases, 5000);
+                }, 3000); 
+            } else {
+                // End experience: Fade everything to silence
+                setTimeout(() => {
+                    intro.style.opacity = '0';
+                    fadeOutAudio();
+                }, 5000);
+            }
+        }
+
+        function fadeOutAudio() {
+            const fadeInterval = setInterval(() => {
+                if (audio.volume > 0.05) {
+                    audio.volume -= 0.05;
+                } else {
+                    audio.pause();
+                    clearInterval(fadeInterval);
+                }
+            }, 200);
+        }
+
+        overlay.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            audio.play();
+            audio.volume = 0.4;
+            audioControl.textContent = "Sound On";
+            
+            // Start the experience
+            setTimeout(() => {
+                intro.classList.add('visible');
+                setTimeout(cyclePhrases, 2000);
+            }, 1000);
+        });
+
+        audioControl.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                audioControl.textContent = "Sound On";
+            } else {
+                audio.pause();
+                audioControl.textContent = "Sound Off";
+            }
+        });
+    </script>
+</body>
+</html>
